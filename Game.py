@@ -1,10 +1,12 @@
+from tkinter import font
+
 import pygame, sys, random
 
 def ball_movement():
     """
     Handles the movement of the ball and collision detection with the player and screen boundaries.
     """
-    global ball_speed_x, ball_speed_y, score, start
+    global ball_speed_x, ball_speed_y, score, start, high_score, difficulty_level
 
     # Move the ball
     ball.x += ball_speed_x
@@ -12,19 +14,31 @@ def ball_movement():
 
     # Start the ball movement when the game begins
     # TODO Task 5 Create a Merge Conflict
-    speed = 7
+    speed = 1
     if start:
-        ball_speed_x = speed * random.choice((1, -1))  # Randomize initial horizontal direction
-        ball_speed_y = speed * random.choice((1, -1))  # Randomize initial vertical direction
+        ball_speed_x = speed * random.choice((-2, 11))  # Randomize initial horizontal direction
+        ball_speed_y = speed * random.choice((-2, 2))  # Randomize initial vertical direction
         start = False
 
     # Ball collision with the player paddle
-    if ball.colliderect(player):
-        if abs(ball.bottom - player.top) < 10:  # Check if ball hits the top of the paddle
-            # TODO Task 2: Fix score to increase by 1
-            score = 1  # Increase player score
-            ball_speed_y *= -1  # Reverse ball's vertical direction
+    if ball.colliderect(player) or ball.colliderect(player_2):
+        if abs(ball.bottom - player.top) < 10 or abs(ball.bottom - player_2.top) < 10:  # Check if ball hits the top of the paddle
+            # Task 2: Fix score to increase by 1
+            score += 1  # Increase player score- Normarie
+            #high score system
+            if score > high_score:
+                high_score = score
+
+
+            ball_speed_y *= -1  # Reverse ball's vertical
+
             # TODO Task 6: Add sound effects HERE
+
+            # difficulty levels
+            ball_speed_x *= 1.2
+            ball_speed_y *= 1.2
+            difficulty_level += 1 # we increased difficulty each time the score increases by one
+                #restart difficulty
 
     # Ball collision with top boundary
     if ball.top <= 0:
@@ -43,21 +57,28 @@ def player_movement():
     Handles the movement of the player paddle, keeping it within the screen boundaries.
     """
     player.x += player_speed  # Move the player paddle horizontally
+    player_2.x += player2_speed #player two movement
 
     # Prevent the paddle from moving out of the screen boundaries
     if player.left <= 0:
         player.left = 0
     if player.right >= screen_width:
         player.right = screen_width
+    #PLayer 2
+    if player_2.left <= 0:
+        player_2.left = 0
+    if player_2.right >= screen_width:
+        player_2.right = screen_width
 
 def restart():
     """
     Resets the ball and player scores to the initial state.
     """
-    global ball_speed_x, ball_speed_y, score
+    global ball_speed_x, ball_speed_y, score, difficulty_level
     ball.center = (screen_width / 2, screen_height / 2)  # Reset ball position to center
     ball_speed_y, ball_speed_x = 0, 0  # Stop ball movement
     score = 0  # Reset player score
+    difficulty_level = 0
 
 # General setup
 pygame.mixer.pre_init(44100, -16, 1, 1024)
@@ -65,10 +86,10 @@ pygame.init()
 clock = pygame.time.Clock()
 
 # Main Window setup
-screen_width = 500  # Screen width (can be adjusted)
-screen_height = 500  # Screen height (can be adjusted)
+screen_width = 800  # Screen width (can be adjusted)
+screen_height = 700  # Screen height (can be adjusted)
 screen = pygame.display.set_mode((screen_width, screen_height))
-pygame.display.set_caption('Pong')  # Set window title
+pygame.display.set_caption('Pong 33')  # Set window title
 
 # Colors
 bg_color = pygame.Color('grey12')
@@ -78,24 +99,31 @@ ball = pygame.Rect(screen_width / 2 - 15, screen_height / 2 - 15, 30, 30)  # Bal
 # TODO Task 1 Make the paddle bigger
 player_height = 15
 player_width = 100
-player = pygame.Rect(screen_width/2 - 45, screen_height - 20, player_width, player_height)  # Player paddle
+player = pygame.Rect(screen_width/2 - 45, screen_height - 20, player_width, player_height)  # Player 1 paddle
+
+#BONUS: multiplayer
+player_2_height = 15
+player_2_width = 100
+player_2 = pygame.Rect( 45, screen_height - 20, player_width, player_height)  # Player 2 paddle
+
 
 # Game Variables
-ball_speed_x = 0
-ball_speed_y = 0
+ball_speed_x = 2 #edit the speed in each direction to increase difficulty
+ball_speed_y = 2
 player_speed = 0
-
+player2_speed = 0
 # Score Text setup
 score = 0
-basic_font = pygame.font.Font('freesansbold.ttf', 32)  # Font for displaying score
-
+high_score = 0
+basic_font = pygame.font.Font('freesansbold.ttf', 25)  # Font for displaying score
+difficulty_level = 0
 start = False  # Indicates if the game has started
 
 # Main game loop
 while True:
     # Event handling
     # TODO Task 4: Add your name
-    name = "John Doe"
+    name = "Normarie Martinez"
     for event in pygame.event.get():
         if event.type == pygame.QUIT:  # Quit the game
             pygame.quit()
@@ -107,11 +135,22 @@ while True:
                 player_speed += 6  # Move paddle right
             if event.key == pygame.K_SPACE:
                 start = True  # Start the ball movement
-        if event.type == pygame.KEYUP:
+        if event.type == pygame.KEYUP :
             if event.key == pygame.K_LEFT:
                 player_speed += 6  # Stop moving left
             if event.key == pygame.K_RIGHT:
                 player_speed -= 6  # Stop moving right
+        #player 2 movements
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_a:
+                player2_speed -=6 # player two movement
+            if event.key == pygame.K_d:
+                player2_speed += 6  # player two movement
+        if event.type == pygame.KEYUP :
+            if event.key == pygame.K_a:
+                player2_speed += 6  # player two movement
+            if event.key == pygame.K_d:
+                player2_speed -= 6  # player two movement
 
     # Game Logic
     ball_movement()
@@ -121,11 +160,14 @@ while True:
     light_grey = pygame.Color('grey83')
     red = pygame.Color('red')
     screen.fill(bg_color)  # Clear screen with background color
-    pygame.draw.rect(screen, light_grey, player)  # Draw player paddle
+    pygame.draw.rect(screen, light_grey, player)  # Draw player 1 paddle
+    pygame.draw.rect(screen, light_grey, player_2)  # Draw player 2 paddle
     # TODO Task 3: Change the Ball Color
     pygame.draw.ellipse(screen, light_grey, ball)  # Draw ball
-    player_text = basic_font.render(f'{score}', False, light_grey)  # Render player score
-    screen.blit(player_text, (screen_width/2 - 15, 10))  # Display score on screen
+    player_text = basic_font.render(f'Score:{score}', False, light_grey)  # Render player score
+    player_high_score = basic_font.render(f'High score: {high_score}', False, light_grey)  # Render player score
+    screen.blit(player_text, (screen_width/ 1.5 -15, 10))  # Display score on screen
+    screen.blit(player_high_score, (screen_width /  100 , 10))  # Display score on screen
 
     # Update display
     pygame.display.flip()
