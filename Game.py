@@ -12,7 +12,7 @@ def ball_movement():
 
     # Start the ball movement when the game begins
     # TODO Task 5 Create a Merge Conflict
-    speed = 7
+    speed =10
     if start:
         ball_speed_x = speed * random.choice((1, -1))  # Randomize initial horizontal direction
         ball_speed_y = speed * random.choice((1, -1))  # Randomize initial vertical direction
@@ -22,9 +22,11 @@ def ball_movement():
     if ball.colliderect(player):
         if abs(ball.bottom - player.top) < 10:  # Check if ball hits the top of the paddle
             # TODO Task 2: Fix score to increase by 1
-            score = 1  # Increase player score
+            score += 1  # Increase player score
             ball_speed_y *= -1  # Reverse ball's vertical direction
             # TODO Task 6: Add sound effects HERE
+            ball_sound = pygame.mixer.Sound('Sounds/ball_sound.wav')
+            ball_sound.play()
 
     # Ball collision with top boundary
     if ball.top <= 0:
@@ -55,6 +57,17 @@ def restart():
     Resets the ball and player scores to the initial state.
     """
     global ball_speed_x, ball_speed_y, score
+
+    # Show and play game over sound
+    game_over_sound = pygame.mixer.Sound('Sounds/game_over_sound.wav')
+    game_over_sound.play()
+
+    font = pygame.font.SysFont('freesansbold', 48)
+    game_over_text = font.render("GAME OVER", True, pygame.Color('red'))
+    screen.blit(game_over_text, (screen_width/2-120, screen_height/2-50))
+    pygame.display.flip()
+    pygame.time.delay(1500)
+
     ball.center = (screen_width / 2, screen_height / 2)  # Reset ball position to center
     ball_speed_y, ball_speed_x = 0, 0  # Stop ball movement
     score = 0  # Reset player score
@@ -77,7 +90,7 @@ bg_color = pygame.Color('grey12')
 ball = pygame.Rect(screen_width / 2 - 15, screen_height / 2 - 15, 30, 30)  # Ball (centered)
 # TODO Task 1 Make the paddle bigger
 player_height = 15
-player_width = 100
+player_width = 200
 player = pygame.Rect(screen_width/2 - 45, screen_height - 20, player_width, player_height)  # Player paddle
 
 # Game Variables
@@ -87,6 +100,7 @@ player_speed = 0
 
 # Score Text setup
 score = 0
+highscore = 0
 basic_font = pygame.font.Font('freesansbold.ttf', 32)  # Font for displaying score
 
 start = False  # Indicates if the game has started
@@ -95,7 +109,9 @@ start = False  # Indicates if the game has started
 while True:
     # Event handling
     # TODO Task 4: Add your name
-    name = "John Doe"
+    name = "Sarais Ortiz"
+    if score > highscore:
+        highscore = score
     for event in pygame.event.get():
         if event.type == pygame.QUIT:  # Quit the game
             pygame.quit()
@@ -123,10 +139,19 @@ while True:
     screen.fill(bg_color)  # Clear screen with background color
     pygame.draw.rect(screen, light_grey, player)  # Draw player paddle
     # TODO Task 3: Change the Ball Color
-    pygame.draw.ellipse(screen, light_grey, ball)  # Draw ball
-    player_text = basic_font.render(f'{score}', False, light_grey)  # Render player score
+    pygame.draw.ellipse(screen, pygame.Color('blue'), ball)  # Draw ball
+    player_text = basic_font.render(f'score: {score}', False, light_grey)  # Render player score
+    highscore_text = basic_font.render(f'highscore: {highscore}', False, light_grey)  # Render player highscore
     screen.blit(player_text, (screen_width/2 - 15, 10))  # Display score on screen
+    screen.blit(highscore_text, (10, 10))  # Display highscore on screen
 
     # Update display
     pygame.display.flip()
     clock.tick(60)  # Maintain 60 frames per second
+
+    #Branch test
+
+    #score = 0
+    #highscore = 0
+    #if score > highscore:
+    #   highscore = score
