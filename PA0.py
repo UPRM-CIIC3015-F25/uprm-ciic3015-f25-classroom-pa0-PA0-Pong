@@ -122,7 +122,7 @@ basic_font = pygame.font.Font('freesansbold.ttf', 32)
 # Main game loop
 # -------------------------
 # Task 4: tu nombre real aquí
-name = "Amanda Z Ri"
+name = "Amanda Z Rivas"
 
 while True:
     # Eventos
