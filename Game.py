@@ -18,6 +18,10 @@ def ball_movement():
         ball_speed_y = speed * random.choice((1, -1))  # Randomize initial vertical direction
         start = False
 
+    # Load sound effect
+    hit_sound = pygame.mixer.Sound("Bounce.wav")
+
+
     # Ball collision with the player paddle
     if ball.colliderect(player):
         if abs(ball.bottom - player.top) < 10:  # Check if ball hits the top of the paddle
@@ -25,6 +29,7 @@ def ball_movement():
             score =(score + 1)  # Increase player score
             ball_speed_y *= -1  # Reverse ball's vertical direction
             # TODO Task 6: Add sound effects HERE
+            hit_sound.play()
 
     # Ball collision with top boundary
     if ball.top <= 0:
